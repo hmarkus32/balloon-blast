@@ -29,9 +29,27 @@ test("pop completes X, skips on next lap", () => {
   assert.equal(pump(g), false);
   assert.equal(pump(g), true);
   assert.equal(g.air, 0);
-  assert.ok(g.target >= 15 && g.target <= 25);
+  assert.ok(g.target >= 10 && g.target <= 15);
   assert.equal(g.strikes[0], 2);
   for (let i = 0; i < 8; i++) advance(g);
   assert.equal(g.turn, 1);
   assert.equal(g.strikes[0], 0);
+});
+
+test("each balloon gets a fresh 10–15 limit and pops exactly on it", (t) => {
+  const random = t.mock.method(Math, "random", () => 0);
+  const game = fresh();
+  const limits = [10, 15, 11, 12, 13, 14, 10];
+  for (const [i, next] of limits.slice(1).entries()) {
+    const expected = limits[i];
+    assert.equal(game.target, expected);
+    for (let i = 1; i < expected; i++) assert.equal(pump(game), false);
+    random.mock.mockImplementation(() =>
+      next === 15 ? 0.999999 : (next - 10) / 6,
+    );
+    assert.equal(pump(game), true);
+    assert.equal(game.air, 0);
+    assert.equal(game.target, next);
+    advance(game);
+  }
 });

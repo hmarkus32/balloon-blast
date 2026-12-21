@@ -98,9 +98,13 @@
                 <path d="M190 225q-8 7 0 14t0 13" fill="none" stroke="#fff9de" stroke-width="6"/>
               </g>
               <circle cx="110" cy="144" r="78"/>
-              <foreignObject x="35" y="69" width="150" height="150">
-                <div id="portrait"></div>
-              </foreignObject>
+              <g transform="translate(110 144)" stroke="none">
+                <clipPath id="faceClip"><circle r="65" /></clipPath>
+                <circle r="68" fill="var(--shirt)" stroke="#fff9de" stroke-width="6" />
+                <text id="initial" text-anchor="middle" y="26" font-size="82" fill="white"></text>
+                <image id="portrait" x="-65" y="-65" width="130" height="130"
+                  preserveAspectRatio="xMidYMid slice" clip-path="url(#faceClip)" />
+              </g>
               <g stroke-width="3">
                 <path d="M111 234Q78 208 85 237Q81 259 111 240Q142 259 138 237Q144 210 111 234Z" fill="#ec1734"/>
                 <circle cx="111" cy="236" r="8" fill="#ffce39"/>
@@ -141,7 +145,7 @@
         <div id="play" hidden>
           <button id="roll" aria-label="Roll cube">
             <span id="cube"
-              ><i>1</i><i>2</i><i>3</i><i>1</i><i>2</i><i>3</i></span
+              ><i>1</i><i>2</i><i>3</i></span
             >
           </button>
           <p></p>
@@ -155,7 +159,7 @@
       </div>
     </main>
     <footer>
-      <button id="mute">Sound off</button
+      <button id="mute">Sound on</button
       ><a href="phone.html">Use as phone ↗</a>
     </footer>
     <script type="module" src="app.mjs"></script>

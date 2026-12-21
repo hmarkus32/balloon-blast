@@ -13,7 +13,7 @@ Serve the repository with `python3 -m http.server 8000`. Open the computer’s L
 
 Scan the iPad QR with the phone camera, or open `phone.html` and enter the four-character code. Keep the code private. Anyone joining the room can take over the controller. Leave the stage tab open. The phone automatically retries its connection, and the stage keeps the last completed action in tab session storage. Reloading the stage mid-roll returns to the last completed turn.
 
-Tap Sound off on the stage to enable effects. On the phone, tap a face for a strike, or tap the spinning cube after the child picks candy. Two strikes skip the next scheduled turn. Undo reverses the last completed action, including any automatic skips. Reset starts again with Harvey.
+Sound is on by default. Tap the iPad stage once to unlock audio in Safari. Use the sound button to mute or unmute. On the phone, tap a face for a strike, or tap the spinning cube after the child picks candy. Two strikes skip the next scheduled turn. Undo reverses the last completed action, including any automatic skips. Reset starts again with Harvey.
 
 ## Photos and tests
 

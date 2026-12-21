@@ -8,7 +8,7 @@ export const names = [
   "Matix",
   "Banks",
 ];
-export const limit = () => 15 + Math.floor(Math.random() * 11);
+export const limit = () => 10 + Math.floor(Math.random() * 6);
 export const fresh = () => ({
   turn: 0,
   strikes: names.map(() => 0),

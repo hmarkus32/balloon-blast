@@ -1,4 +1,4 @@
-import { names, fresh, advance, strike, pump } from "./rules.mjs";
+import { names, fresh, limit, advance, strike, pump } from "./rules.mjs";
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const phone = params.has("phone");
@@ -24,7 +24,7 @@ const faces = names.map((name, i) => {
   img.onload = () => {
     images[i] = img.src;
     photo(el.firstChild, i);
-    if (current === i) photo($("#portrait"), i);
+    if (current === i) portrait(i);
   };
   img.onerror = () => {
     img.onerror = null;
@@ -36,6 +36,50 @@ const faces = names.map((name, i) => {
 function photo(el, i) {
   el.style.backgroundImage = images[i] ? 'url("' + images[i] + '")' : "none";
   el.textContent = images[i] ? "" : names[i][0];
+}
+function portrait(i) {
+  const image = $("#portrait");
+  $("#initial").textContent = images[i] ? "" : names[i][0];
+  if (!images[i]) image.removeAttribute("href");
+  else if (image.getAttribute("href") !== images[i])
+    image.setAttribute("href", images[i]);
+}
+
+// Project the two visible sides explicitly. Safari can flatten nested 3D
+// transforms inside buttons. The stage chooses the result independently.
+const sides = [...document.querySelectorAll("#cube i")];
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let frame;
+function showCube(result, ended) {
+  cancelAnimationFrame(frame);
+  if (ended) return;
+  function draw(time) {
+    const turn = result
+      ? result - 1
+      : time / (reducedMotion.matches ? 1000 : 100);
+    const front = Math.floor(turn);
+    const fraction = turn - front;
+    const angle = ((1 - Math.cos(Math.PI * fraction)) * Math.PI) / 4;
+    const a = Math.cos(angle),
+      b = Math.sin(angle);
+    sides.forEach((side, i) => {
+      const offset = (i - (front % 3) + 3) % 3;
+      const width = [a, b, 0][offset];
+      side.hidden = width < 0.01;
+      if (side.hidden) return;
+      const shift = offset ? a : -b;
+      side.style.transform =
+        "translateX(" +
+        shift * 50 +
+        "%) matrix(" +
+        width +
+        "," +
+        -shift * width * 0.22 +
+        ",0,1,0,0)";
+    });
+    if (!result) frame = requestAnimationFrame(draw);
+  }
+  draw(performance.now());
 }
 let current,
   conn,
@@ -79,8 +123,7 @@ function render(s) {
   if (phone) {
     $("form").hidden = true;
     $("#play").hidden = false;
-    $("#cube").style.animation = s.roll || s.ended ? "none" : "";
-    $("#cube").style.transform = "rotateY(" + -90 * (s.roll - 1) + "deg)";
+    showCube(s.roll, s.ended);
     $("#roll").disabled = s.busy || waiting || s.ended || !conn?.open;
     $("#roll").hidden = s.ended;
     $("p").textContent = !conn?.open
@@ -102,8 +145,11 @@ function render(s) {
     });
   } else {
     $("#scene").style.setProperty("--shirt", colors[current]);
-    photo($("#portrait"), current);
-    $("#ball").style.scale = lobby || s.ended ? 1 : 0.42 + s.air * 0.025;
+    portrait(current);
+    $("#ball").style.scale =
+      lobby || s.ended
+        ? 1
+        : 0.42 + Math.min(s.air, 10) * 0.048 + Math.max(0, s.air - 10) * 0.03;
     if (started && !conn?.open)
       $("#statusLine").textContent = "Reconnect • " + room;
   }
@@ -141,15 +187,24 @@ function celebrate() {
   }
 }
 let audio,
-  muted = true;
+  muted = false;
+function unlockAudio() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return;
+  audio ??= new Context();
+  if (audio.state !== "running") audio.resume().catch(() => {});
+}
+if (!phone) {
+  // A phone command cannot grant playback permission on the iPad.
+  document.addEventListener("touchend", unlockAudio, { passive: true });
+  document.addEventListener("click", unlockAudio, true);
+}
 $("#mute").onclick = () => {
-  audio ??= new (window.AudioContext || window.webkitAudioContext)();
-  audio.resume();
   muted = !muted;
   $("#mute").textContent = muted ? "Sound off" : "Sound on";
 };
 function sound(from, to, duration) {
-  if (muted) return;
+  if (muted || audio?.state !== "running") return;
   const osc = audio.createOscillator(),
     gain = audio.createGain(),
     end = audio.currentTime + duration;
@@ -182,6 +237,19 @@ function save() {
     "blast",
     JSON.stringify({ room, game, previous, started }),
   );
+}
+// Each pump gets a new timeline, even when two strokes share a render frame.
+function pumpStroke() {
+  function move(selector, up, down) {
+    return $(selector).animate(
+      [{ transform: up }, { transform: down, offset: 0.45 }, { transform: up }],
+      { duration: 550, easing: "linear" },
+    ).finished;
+  }
+  return Promise.all([
+    move("#handle", "translateY(0px)", "translateY(65px)"),
+    move("#cookie-arm", "rotate(-51deg)", "rotate(1deg)"),
+  ]);
 }
 async function act(cmd) {
   if (
@@ -219,7 +287,7 @@ async function act(cmd) {
         await sleep(750);
         scene.classList.remove("walk");
         for (let n = 0; n < roll; n++) {
-          scene.classList.add("pumping");
+          const stroke = pumpStroke();
           sound(180, 60, 0.25);
           await sleep(250);
           const popped = pump(game);
@@ -230,8 +298,8 @@ async function act(cmd) {
             sound(900, 30, 0.45);
           } else sound(360 + game.air * 20, 760 + game.air * 24, 0.33);
           publish();
-          await sleep(440);
-          scene.classList.remove("pumping");
+          await stroke;
+          await sleep(140);
           if (popped) {
             await sleep(1300);
             scene.classList.remove("pop");
@@ -378,8 +446,20 @@ if (phone) {
   join();
 } else {
   const saved = JSON.parse(sessionStorage.getItem("blast"));
-  if (saved) ({ room, game, previous, started } = saved);
-  else
+  if (saved) {
+    ({ room, game, previous, started } = saved);
+    // Replace out-of-range balloons from older tabs, including undo state.
+    // Keep each turn, strike and any pumps still below the new limit.
+    const replacements = new Map();
+    for (const state of [game, previous]) {
+      if (state?.target > 15) {
+        if (!replacements.has(state.target))
+          replacements.set(state.target, limit());
+        state.target = replacements.get(state.target);
+        if (state.air >= state.target) state.air = 0;
+      }
+    }
+  } else
     room = Array.from(
       crypto.getRandomValues(new Uint8Array(4)),
       (v) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[v % 32],

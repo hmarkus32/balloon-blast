@@ -20,9 +20,9 @@
 2. The kid whose turn it is picks a real candy from a real pot. Nothing about candy is tracked on screen, except a host "Candy is gone / End game" button on the phone.
 3. On the phone, the kid taps a rapidly rotating cube. It stops on 1, 2, or 3.
 4. On the iPad, that kid's character walks over and pumps the balloon exactly that many times. Each pump adds air and the balloon visibly grows.
-5. At the start of each balloon, secretly pick a random whole number from 15 to 25 (inclusive). When the total pumps on that balloon reaches that number, the balloon explodes on the kid who made the final pump.
+5. At the start of each balloon, secretly pick a random whole number from 10 to 15 (inclusive). When the total pumps on that balloon reaches that number, the balloon explodes on the kid who made the final pump.
    - If a roll would pass the limit, explode on the pump that reaches it.
-6. After an explosion, show it dramatically, give the strike, then start a fresh balloon with a new secret number from 15 to 25.
+6. After an explosion, show it dramatically, give the strike, then start a fresh balloon with a new secret number from 10 to 15.
 7. Then the next kid's turn.
 
 ## Strikes

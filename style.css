@@ -66,8 +66,7 @@ button:disabled {
   box-shadow: none;
   border: 0;
 }
-.avatar,
-#portrait {
+.avatar {
   display: grid;
   place-items: center;
   position: relative;
@@ -82,12 +81,7 @@ button:disabled {
   box-shadow: 0 3px 0 #26305a44;
   text-shadow: 0 3px #25224855;
 }
-#portrait {
-  width: 142px;
-  font-size: 84px;
-  border: 6px solid #fff9de;
-  margin-top: 4px;
-}
+
 .active {
   background: #ffed78;
   box-shadow: 0 4px #f99929;
@@ -161,14 +155,6 @@ svg {
 @keyframes walk {
   to {
     translate: 0 -10px;
-  }
-}
-.pumping #handle {
-  animation: pump 0.55s;
-}
-@keyframes pump {
-  45% {
-    transform: translateY(65px);
   }
 }
 .pop #ball {
@@ -252,49 +238,22 @@ nav button:last-child {
   background: none;
   border: none;
   box-shadow: none;
-  perspective: 800px;
 }
 #cube {
   display: block;
-  margin: auto;
   position: relative;
+  margin: auto;
   width: var(--size);
   height: var(--size);
-  transform-style: preserve-3d;
-  animation: spin 0.85s infinite linear;
 }
-@keyframes spin {
-  to {
-    transform: rotateX(360deg) rotateY(720deg);
-  }
-}
-i {
+#cube i {
+  display: grid;
+  place-items: center;
   position: absolute;
   inset: 0;
-  font: normal calc(var(--size) * 0.72) Fredoka;
-  background: #ffdc32;
   border: 5px solid;
-  border-radius: 15%;
-  transform: var(--angle, rotateY(0deg)) translateZ(calc(var(--size) * 0.5));
-}
-i:nth-child(2) {
-  --angle: rotateY(90deg);
-  background: #ff7ea9;
-}
-i:nth-child(3) {
-  --angle: rotateY(180deg);
-  background: #74f1bd;
-}
-i:nth-child(4) {
-  --angle: rotateY(270deg);
-}
-i:nth-child(5) {
-  --angle: rotateX(90deg);
-  background: #ff7ea9;
-}
-i:nth-child(6) {
-  --angle: rotateX(-90deg);
-  background: #74f1bd;
+  border-radius: 14%;
+  font: normal calc(var(--size) * 0.72)/1 Fredoka;
 }
 nav {
   display: grid;
@@ -355,13 +314,6 @@ nav button:disabled {
 .atPump #cookie-arm {
   transform: rotate(-51deg);
 }
-.pumping #cookie-arm {
-  animation: press .55s;
-}
-@keyframes press {
-  from, to { transform: rotate(-51deg); }
-  45% { transform: rotate(1deg); }
-}
 #statusLine {
   align-self: center;
 }
@@ -380,11 +332,7 @@ nav button:disabled {
     padding: 10px 15px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  #cube {
-    animation-duration: 4s;
-  }
-}
+
 
 /* Winter scenery stays behind all interactive content. */
 body {
@@ -490,10 +438,10 @@ footer { padding-bottom: 2vh; }
   border-color: #fff1b8;
   box-shadow: inset 0 0 0 4px #e99c27;
 }
-#cube i:nth-child(2), #cube i:nth-child(5) {
+#cube i:nth-child(2) {
   background: #cf1232; color: white; box-shadow: inset 0 0 0 4px #ff5562;
 }
-#cube i:nth-child(3), #cube i:nth-child(6) {
+#cube i:nth-child(3) {
   background: #00724f; color: white; box-shadow: inset 0 0 0 4px #38ac74;
 }
 @media (max-height: 740px) {
