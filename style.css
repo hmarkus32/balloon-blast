@@ -198,6 +198,7 @@ footer {
 .phone #scene,
 .phone aside,
 .phone footer,
+.lobby nav,
 body:not(.phone) #controls,
 body:not(.lobby) aside,
 body:not(.lobby) a {
@@ -232,7 +233,7 @@ nav button:last-child {
   background: #ffe34f;
 }
 #roll {
-  --size: min(36vw, 19vh);
+  --size: min(48vw, 26vh);
   width: calc(var(--size) * 1.7);
   height: calc(var(--size) * 1.7);
   background: none;
@@ -256,12 +257,16 @@ nav button:last-child {
   font: normal calc(var(--size) * 0.72)/1 Fredoka;
 }
 nav {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  display: flex;
+  gap: min(1.3vw, 16px);
 }
-nav button:disabled {
-  opacity: 0.6;
+footer button {
+  min-height: 46px;
+  padding-inline: clamp(9px, 1.6vw, 22px);
+}
+@media (max-width: 780px) {
+  footer { flex-wrap: wrap; gap: 12px; }
+  nav { order: 1; width: 100%; justify-content: center; }
 }
 .phone header {
   display: grid;
@@ -317,23 +322,6 @@ nav button:disabled {
 #statusLine {
   align-self: center;
 }
-@media (max-height: 720px) {
-  .phone p {
-    margin: 6px;
-  }
-  .phone #roll {
-    --size: min(34vw, 16vh);
-  }
-  .phone nav {
-    gap: 10px;
-  }
-  .phone nav button {
-    font-size: 17px;
-    padding: 10px 15px;
-  }
-}
-
-
 /* Winter scenery stays behind all interactive content. */
 body {
   position: relative;
@@ -445,7 +433,7 @@ footer { padding-bottom: 2vh; }
   background: #00724f; color: white; box-shadow: inset 0 0 0 4px #38ac74;
 }
 @media (max-height: 740px) {
-  .phone #roll { --size: min(32vw, 15vh); }
+  .phone #roll { --size: min(46vw, 23vh); }
   .phone p { margin: 4px auto 10px; }
   .phone main { padding: 6px; }
 }

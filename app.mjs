@@ -1,4 +1,13 @@
-import { names, fresh, limit, advance, strike, pump } from "./rules.mjs";
+import {
+  cubeFrame,
+  validRoll,
+  names,
+  fresh,
+  limit,
+  advance,
+  strike,
+  pump,
+} from "./rules.mjs";
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const phone = params.has("phone");
@@ -14,12 +23,14 @@ const colors = [
 ];
 const images = [];
 const faces = names.map((name, i) => {
-  const el = document.createElement(phone ? "button" : "div");
+  const el = document.createElement(phone ? "div" : "button");
   el.innerHTML = '<div class="avatar">' + name[0] + "</div>" + name;
   el.style.setProperty("--shirt", colors[i]);
   $("header").append(el);
-  el.onclick = () => send("strike", i);
-  if (phone) el.setAttribute("aria-label", "Give " + name + " a strike");
+  if (!phone) {
+    el.onclick = () => hostAction("strike", i);
+    el.setAttribute("aria-label", "Give " + name + " a strike");
+  }
   const img = new Image();
   img.onload = () => {
     images[i] = img.src;
@@ -46,24 +57,20 @@ function portrait(i) {
 }
 
 // Project the two visible sides explicitly. Safari can flatten nested 3D
-// transforms inside buttons. The stage chooses the result independently.
+// transforms inside buttons. Remember the last drawn frame rather than sampling the clock on tap.
 const sides = [...document.querySelectorAll("#cube i")];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-let frame;
+let frame, visibleRoll;
 function showCube(result, ended) {
   cancelAnimationFrame(frame);
   if (ended) return;
   function draw(time) {
-    const turn = result
-      ? result - 1
-      : time / (reducedMotion.matches ? 1000 : 100);
-    const front = Math.floor(turn);
-    const fraction = turn - front;
-    const angle = ((1 - Math.cos(Math.PI * fraction)) * Math.PI) / 4;
-    const a = Math.cos(angle),
-      b = Math.sin(angle);
+    const { front, a, b, value } = result
+      ? { front: result - 1, a: 1, b: 0, value: result }
+      : cubeFrame(time, reducedMotion.matches);
+    visibleRoll = value;
     sides.forEach((side, i) => {
-      const offset = (i - (front % 3) + 3) % 3;
+      const offset = (i - front + 3) % 3;
       const width = [a, b, 0][offset];
       side.hidden = width < 0.01;
       if (side.hidden) return;
@@ -108,13 +115,7 @@ function render(s) {
       "avatar" +
       (s.strikes[i] ? " hit" : "") +
       (s.strikes[i] === 2 ? " out" : "");
-    el.disabled =
-      !phone ||
-      waiting ||
-      s.busy ||
-      s.ended ||
-      !conn?.open ||
-      s.strikes[i] === 2;
+    if (!phone) el.disabled = lobby || s.busy || s.ended || s.strikes[i] === 2;
   });
   $("h1").textContent = s.ended
     ? "Great job, everyone!"
@@ -134,16 +135,15 @@ function render(s) {
           ? s.roll
             ? "Rolled " + s.roll + "!"
             : "Next up…"
-          : "Tap the cube to roll!";
+          : "Tap to stop the cube!";
+  } else {
     document.querySelectorAll("nav button").forEach((b) => {
       b.disabled =
-        waiting ||
-        !conn?.open ||
+        lobby ||
         s.busy ||
         (b.dataset.action === "undo" && !s.undo) ||
         (s.ended && ["end", "skip"].includes(b.dataset.action));
     });
-  } else {
     $("#scene").style.setProperty("--shirt", colors[current]);
     portrait(current);
     $("#ball").style.scale =
@@ -186,35 +186,138 @@ function celebrate() {
       .finished.then(() => piece.remove());
   }
 }
-let audio,
-  muted = false;
-function unlockAudio() {
+const muteButton = $("#mute");
+let audio, output, player;
+let muted = false;
+let confirmed = false;
+let attempt = 0;
+
+function updateSoundLabel() {
+  muteButton.textContent = muted
+    ? "Sound off"
+    : confirmed && audio?.state === "running"
+      ? "Sound on"
+      : "Tap for sound";
+}
+
+function createAudio() {
+  let playback = false;
+  try {
+    if (navigator.audioSession) {
+      navigator.audioSession.type = "playback";
+      playback = navigator.audioSession.type === "playback";
+    }
+  } catch {
+    // Some Safari versions expose the session but restrict changes.
+  }
   const Context = window.AudioContext || window.webkitAudioContext;
-  if (!Context) return;
-  audio ??= new Context();
-  if (audio.state !== "running") audio.resume().catch(() => {});
+  audio = new Context();
+  audio.onstatechange = updateSoundLabel;
+  output = audio.createGain();
+
+  // Older iOS can silence direct Web Audio. Route the actual game mix
+  // through a media element when the playback session API is unavailable.
+  const ios =
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!playback && ios && audio.createMediaStreamDestination) {
+    try {
+      const stream = audio.createMediaStreamDestination();
+      const element = new Audio();
+      element.srcObject = stream.stream;
+      output.connect(stream);
+      player = element;
+      return;
+    } catch {
+      // MediaStream playback is optional. Direct output still works unmuted.
+    }
+  }
+  output.connect(audio.destination);
 }
-if (!phone) {
-  // A phone command cannot grant playback permission on the iPad.
-  document.addEventListener("touchend", unlockAudio, { passive: true });
-  document.addEventListener("click", unlockAudio, true);
+
+async function resumeAudio() {
+  // Start both calls synchronously while the user gesture is still active.
+  const ready = audio.state === "running" ? undefined : audio.resume();
+  if (player?.paused) {
+    const element = player;
+    try {
+      await element.play();
+    } catch {
+      if (player === element) {
+        player = undefined;
+        output.disconnect();
+        output.connect(audio.destination);
+      }
+    }
+  }
+  await ready;
+  return audio.state === "running";
 }
-$("#mute").onclick = () => {
-  muted = !muted;
-  $("#mute").textContent = muted ? "Sound off" : "Sound on";
-};
-function sound(from, to, duration) {
-  if (muted || audio?.state !== "running") return;
-  const osc = audio.createOscillator(),
-    gain = audio.createGain(),
-    end = audio.currentTime + duration;
-  osc.frequency.value = from;
+
+function tone(from, to, duration, delay = 0) {
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  const start = audio.currentTime + delay;
+  const end = start + duration;
+  osc.frequency.setValueAtTime(from, start);
   osc.frequency.exponentialRampToValueAtTime(to, end);
-  gain.gain.value = 0.2;
+  gain.gain.setValueAtTime(0.001, start);
+  gain.gain.exponentialRampToValueAtTime(0.32, start + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.001, end);
-  osc.connect(gain).connect(audio.destination);
-  osc.start();
+  osc.connect(gain).connect(output);
+  osc.start(start);
   osc.stop(end);
+}
+
+async function unlockAudio() {
+  const id = ++attempt;
+  muted = false;
+  confirmed = false;
+  try {
+    if (!audio || audio.state === "closed") createAudio();
+    output.gain.value = 1;
+    if ((await resumeAudio()) && id === attempt) {
+      confirmed = true;
+      tone(660, 660, 0.32);
+      tone(880, 880, 0.42, 0.16);
+    }
+  } catch {
+    // Keep the button available for a fresh gesture if playback was denied.
+  }
+  updateSoundLabel();
+}
+
+if (!phone) {
+  // A remote command cannot grant playback permission on the iPad.
+  function onGesture(event) {
+    if (muteButton.contains(event.target) || muted) return;
+    if (!confirmed || audio.state !== "running" || player?.paused)
+      unlockAudio();
+  }
+  document.addEventListener("touchend", onGesture, { passive: true });
+  document.addEventListener("click", onGesture, true);
+  muteButton.onclick = () => {
+    if (muted || !confirmed || audio.state !== "running") return unlockAudio();
+    ++attempt;
+    muted = true;
+    output.gain.value = 0;
+    updateSoundLabel();
+  };
+}
+
+async function sound(from, to, duration) {
+  if (muted || !audio) return;
+  const id = attempt;
+  const requested = performance.now();
+  try {
+    if (!(await resumeAudio())) return;
+    // Don't replay queued strokes if Safari waited for another gesture.
+    if (muted || id !== attempt || performance.now() - requested > 500) return;
+    tone(from, to, duration);
+  } catch {
+    confirmed = false;
+    updateSoundLabel();
+  }
 }
 function publish() {
   const { turn, strikes, ended, air } = game;
@@ -259,6 +362,7 @@ async function act(cmd) {
   )
     return;
   const action = cmd.action;
+  if (action === "roll" && !validRoll(cmd.roll)) return;
   if (game.ended && !["undo", "reset"].includes(action)) return;
   if (action === "undo") {
     if (!previous) return;
@@ -278,7 +382,7 @@ async function act(cmd) {
       busy = true;
       const scene = $("#scene");
       if (action === "roll") {
-        roll = 1 + Math.floor(Math.random() * 3);
+        roll = cmd.roll;
         message =
           names[game.turn] + " • " + roll + (roll === 1 ? " pump!" : " pumps!");
         publish();
@@ -323,21 +427,42 @@ async function act(cmd) {
   save();
   publish();
 }
-function send(action, i) {
-  if (!phone || !conn?.open || waiting || !view) return;
+function hostAction(action, i) {
+  if (phone || !started || busy) return;
   if (
     ["end", "reset"].includes(action) &&
     !confirm(action === "end" ? "End the party?" : "Reset the whole game?")
   )
     return;
-  waiting = true;
-  conn.send({ action, i, rev: view.rev });
-  render(view);
+  act({ action, i, rev: revision });
 }
-$("#roll").onclick = () => send("roll");
+function stopCube() {
+  if (
+    !phone ||
+    !conn?.open ||
+    waiting ||
+    !view ||
+    view.busy ||
+    view.ended ||
+    !validRoll(visibleRoll)
+  )
+    return;
+  const command = { action: "roll", roll: visibleRoll, rev: view.rev };
+  waiting = true;
+  // Freeze locally before the round trip. The next stage snapshot takes over.
+  render({ ...view, roll: command.roll, busy: true });
+  conn.send(command);
+}
+// Capture contact, not release. Keep click activation for assistive tech.
+$("#roll").onpointerdown = (event) => {
+  if (event.isPrimary && event.button === 0) stopCube();
+};
+$("#roll").onclick = (event) => {
+  if (event.detail === 0 || !window.PointerEvent) stopCube();
+};
 document
   .querySelectorAll("nav button")
-  .forEach((b) => (b.onclick = () => send(b.dataset.action)));
+  .forEach((b) => (b.onclick = () => hostAction(b.dataset.action)));
 
 // A single stage owns the room. Rejoining phones receive its current revision.
 const id = () => "hmarkus32-balloon-" + room.toLowerCase();
@@ -376,7 +501,7 @@ function bind(c) {
       waiting = false;
       if (data.ended && !view?.ended) celebrate();
       render(data);
-    } else act(data);
+    } else if (data?.action === "roll") act(data);
   });
 }
 function drop() {
@@ -434,9 +559,9 @@ function join() {
 }
 if (phone) {
   document.body.className = "phone";
+  $("footer").remove();
   faces.forEach((el) => {
     el.className = "face";
-    el.disabled = true;
   });
   $("form").onsubmit = (e) => {
     e.preventDefault();

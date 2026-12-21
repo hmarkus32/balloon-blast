@@ -143,24 +143,25 @@
           ><button>Join game</button>
         </form>
         <div id="play" hidden>
-          <button id="roll" aria-label="Roll cube">
+          <button id="roll" aria-label="Stop cube to choose pumps">
             <span id="cube"
               ><i>1</i><i>2</i><i>3</i></span
             >
           </button>
           <p></p>
-          <nav>
-            <button data-action="undo">Undo</button
-            ><button data-action="skip">Skip turn</button
-            ><button data-action="reset">Reset</button
-            ><button data-action="end">End game</button>
-          </nav>
+
         </div>
       </div>
     </main>
     <footer>
-      <button id="mute">Sound on</button
+      <button id="mute">Tap for sound</button
       ><a href="phone.html">Use as phone ↗</a>
+      <nav aria-label="Host controls">
+        <button data-action="undo">Undo</button
+        ><button data-action="skip">Skip turn</button
+        ><button data-action="reset">Reset</button
+        ><button data-action="end">End game</button>
+      </nav>
     </footer>
     <script type="module" src="app.mjs"></script>
   </body>

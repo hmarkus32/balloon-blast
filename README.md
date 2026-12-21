@@ -1,7 +1,7 @@
 # Balloon Blast
 
 A kids' party game for the holidays, similar to Mario Party's "Bowser's Big Blast".
-The iPad is the stage (big screen). The phone is the host controller, linked to the iPad the same way Digital Deal or No Deal links its host phone (see https://github.com/hmarkus32/deal-or-no-deal: PeerJS over WebRTC, QR code to join).
+The iPad is the stage (big screen). The phone is the kids’ cube controller, linked to the iPad the same way Digital Deal or No Deal links its host phone (see https://github.com/hmarkus32/deal-or-no-deal: PeerJS over WebRTC, QR code to join).
 
 Static site for GitHub Pages. No build step required.
 
@@ -13,7 +13,11 @@ Serve the repository with `python3 -m http.server 8000`. Open the computer’s L
 
 Scan the iPad QR with the phone camera, or open `phone.html` and enter the four-character code. Keep the code private. Anyone joining the room can take over the controller. Leave the stage tab open. The phone automatically retries its connection, and the stage keeps the last completed action in tab session storage. Reloading the stage mid-roll returns to the last completed turn.
 
-Sound is on by default. Tap the iPad stage once to unlock audio in Safari. Use the sound button to mute or unmute. On the phone, tap a face for a strike, or tap the spinning cube after the child picks candy. Two strikes skip the next scheduled turn. Undo reverses the last completed action, including any automatic skips. Reset starts again with Harvey.
+Sound is enabled by default. Tap the iPad stage or “Tap for sound” once and listen for a two-note chime. Tap “Sound on” to mute or “Sound off” to re-enable and test. If the chime is inaudible, raise media volume, check the audio output device and turn off Silent Mode. Safari controls whether playback can override Silent Mode.
+
+After picking candy, the child taps the spinning cube on the phone to choose the displayed pump count. The faces on the phone are for display only.
+
+On the iPad, tap a face for a strike. Use Undo, Skip turn, Reset, or End game below the stage. Reset and End game ask for confirmation. Two strikes skip the next scheduled turn. Undo reverses the last completed action, including any automatic skips. Reset starts again with Harvey.
 
 ## Photos and tests
 

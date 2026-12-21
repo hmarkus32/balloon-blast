@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { advance, fresh, names, pump, strike } from "./rules.mjs";
+import {
+  cubeFrame,
+  validRoll,
+  advance,
+  fresh,
+  names,
+  pump,
+  strike,
+} from "./rules.mjs";
 test("two cycles in age order", () => {
   const g = fresh();
   for (let round = 0; round < 2; round++) {
@@ -52,4 +60,43 @@ test("each balloon gets a fresh 10–15 limit and pops exactly on it", (t) => {
     assert.equal(game.target, next);
     advance(game);
   }
+});
+
+test("one 850 ms cycle displays 1, 2, 3 and wraps to 1", () => {
+  for (const start of [0, 850, 8500]) {
+    assert.deepEqual(
+      [0, 283, 567, 850].map((ms) => cubeFrame(start + ms).value),
+      [1, 2, 3, 1],
+    );
+  }
+  assert.equal(cubeFrame(1000, true).value, 2);
+});
+test("select the wider projected side throughout all three transitions", () => {
+  for (let front = 0; front < 3; front++) {
+    const midpoint = ((front + 0.5) * 850) / 3;
+    const before = cubeFrame(midpoint - 1);
+    const after = cubeFrame(midpoint + 1);
+    assert.ok(before.a > before.b && after.b > after.a);
+    assert.equal(before.value, front + 1);
+    assert.equal(after.value, ((front + 1) % 3) + 1);
+  }
+  assert.equal(cubeFrame(425).value, 2);
+});
+test("stage accepts only numeric pump counts 1, 2, 3", () => {
+  for (const value of [1, 2, 3]) assert.equal(validRoll(value), true);
+  for (const value of [
+    0,
+    -1,
+    4,
+    1.5,
+    NaN,
+    Infinity,
+    "2",
+    true,
+    null,
+    undefined,
+    [3],
+    {},
+  ])
+    assert.equal(validRoll(value), false);
 });
