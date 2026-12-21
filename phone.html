@@ -1,0 +1,9 @@
+<!doctype html><title>Balloon Blast Controller</title>
+<script>
+  location.replace(
+    "./index.html?phone&room=" +
+      encodeURIComponent(
+        new URLSearchParams(location.search).get("room") || "",
+      ),
+  );
+</script>

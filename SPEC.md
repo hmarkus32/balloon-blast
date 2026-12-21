@@ -5,7 +5,7 @@
 2. Goldie
 3. Char
 4. Penny
-5. Berkley
+5. Berkeley
 6. Roman
 7. Matix
 8. Banks (oldest)

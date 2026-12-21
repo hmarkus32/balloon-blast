@@ -1,0 +1,513 @@
+@font-face {
+  font-family: Fredoka;
+  src: url(vendor/fredoka-latin-700-normal.woff2);
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  --ink: #073c38;
+  color: var(--ink);
+  font:
+    20px Fredoka,
+    sans-serif;
+  text-align: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    url(assets/drifts.svg) center bottom/100% 34% no-repeat,
+    radial-gradient(ellipse at 50% 85%, #83deea, #157995 53%, #062641 95%);
+  overflow-x: hidden;
+}
+header {
+  display: flex;
+  justify-content: center;
+  padding: 2vh 1vw;
+  gap: 1vw;
+}
+button,
+a,
+aside,
+form {
+  color: inherit;
+  font: inherit;
+  border: 3px solid;
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 5px var(--ink);
+  text-decoration: none;
+  padding: 10px 18px;
+}
+button,
+a {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:active,
+a:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+button:disabled {
+  cursor: default;
+}
+.face {
+  position: relative;
+  font-size: min(2.1vw, 2.8vh);
+  width: 10vw;
+  padding: 5px 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+.avatar,
+#portrait {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: min(7vw, 10vh);
+  aspect-ratio: 1;
+  margin: 0 auto 4px;
+  border-radius: 50%;
+  background: var(--shirt) center/cover;
+  color: white;
+  font-size: min(4vw, 6vh);
+  border: 4px solid white;
+  box-shadow: 0 3px 0 #26305a44;
+  text-shadow: 0 3px #25224855;
+}
+#portrait {
+  width: 142px;
+  font-size: 84px;
+  border: 6px solid #fff9de;
+  margin-top: 4px;
+}
+.active {
+  background: #ffed78;
+  box-shadow: 0 4px #f99929;
+}
+.hit:before,
+.out:after {
+  content: "";
+  position: absolute;
+  width: 135%;
+  height: 11%;
+  background: #f21339;
+  box-shadow: 0 0 0 2px white;
+  border-radius: 10px;
+  transform: rotate(-45deg);
+}
+.out:after {
+  transform: rotate(45deg);
+}
+main {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+h1 {
+  margin: 0;
+  position: absolute;
+  top: 2%;
+  font-size: min(7vw, 10vh);
+  line-height: 1;
+  color: white;
+  -webkit-text-stroke: 0.09em var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 0.09em var(--ink);
+  transform: rotate(-3deg);
+  z-index: 1;
+}
+h1 span {
+  color: #ffe534;
+}
+.lobby h1 {
+  left: 4%;
+  width: 56%;
+}
+#scene {
+  width: min(88vw, 90vh);
+  position: absolute;
+  bottom: 0;
+}
+.lobby #scene {
+  left: 2%;
+  width: min(57vw, 83vh);
+}
+svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+#ball {
+  transition: scale 0.32s;
+  transform-origin: 418px 316px;
+}
+#kid {
+  transition: transform 0.65s;
+}
+.walk #kid {
+  animation: walk 0.14s infinite alternate;
+}
+@keyframes walk {
+  to {
+    translate: 0 -10px;
+  }
+}
+.pumping #handle {
+  animation: pump 0.55s;
+}
+@keyframes pump {
+  45% {
+    transform: translateY(65px);
+  }
+}
+.pop #ball {
+  scale: 0;
+}
+aside,
+form {
+  padding: 3vh 2vw;
+  border-radius: 32px;
+  border-width: 4px;
+  display: grid;
+  gap: 1vh;
+  justify-items: center;
+  font-size: min(3vw, 4.5vh);
+}
+aside {
+  position: absolute;
+  right: 6%;
+  width: 32%;
+}
+#qr img {
+  display: block;
+  width: min(21vw, 31vh);
+  height: auto;
+  image-rendering: pixelated;
+}
+#status {
+  font-size: 0.6em;
+}
+strong {
+  letter-spacing: 0.16em;
+  color: #6641df;
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1vh 3vw 3vh;
+  font-size: 16px;
+}
+.phone #scene,
+.phone aside,
+.phone footer,
+body:not(.phone) #controls,
+body:not(.lobby) aside,
+body:not(.lobby) a {
+  display: none;
+}
+.phone main {
+  justify-content: space-evenly;
+  padding: 12px;
+}
+.phone h1 {
+  position: relative;
+  font-size: min(12vw, 8vh);
+  top: auto;
+}
+form {
+  font-size: 24px;
+  padding: 24px;
+}
+input {
+  display: block;
+  font: inherit;
+  text-align: center;
+  width: 200px;
+  text-transform: uppercase;
+  margin: 14px;
+  padding: 10px;
+  border-radius: 14px;
+  border: 2px solid;
+}
+form button,
+nav button:last-child {
+  background: #ffe34f;
+}
+#roll {
+  --size: min(36vw, 19vh);
+  width: calc(var(--size) * 1.7);
+  height: calc(var(--size) * 1.7);
+  background: none;
+  border: none;
+  box-shadow: none;
+  perspective: 800px;
+}
+#cube {
+  display: block;
+  margin: auto;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  transform-style: preserve-3d;
+  animation: spin 0.85s infinite linear;
+}
+@keyframes spin {
+  to {
+    transform: rotateX(360deg) rotateY(720deg);
+  }
+}
+i {
+  position: absolute;
+  inset: 0;
+  font: normal calc(var(--size) * 0.72) Fredoka;
+  background: #ffdc32;
+  border: 5px solid;
+  border-radius: 15%;
+  transform: var(--angle, rotateY(0deg)) translateZ(calc(var(--size) * 0.5));
+}
+i:nth-child(2) {
+  --angle: rotateY(90deg);
+  background: #ff7ea9;
+}
+i:nth-child(3) {
+  --angle: rotateY(180deg);
+  background: #74f1bd;
+}
+i:nth-child(4) {
+  --angle: rotateY(270deg);
+}
+i:nth-child(5) {
+  --angle: rotateX(90deg);
+  background: #ff7ea9;
+}
+i:nth-child(6) {
+  --angle: rotateX(-90deg);
+  background: #74f1bd;
+}
+nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+nav button:disabled {
+  opacity: 0.6;
+}
+.phone header {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 8px;
+  gap: 6px;
+}
+.phone .face {
+  width: auto;
+  font-size: 15px;
+}
+.phone .avatar {
+  width: min(14vw, 7vh);
+  font-size: min(8vw, 4vh);
+  border-width: 3px;
+}
+@media (max-aspect-ratio: 1/1) {
+  .lobby #scene {
+    left: auto;
+    bottom: 0;
+    width: 70vw;
+  }
+  .lobby h1 {
+    left: auto;
+    width: auto;
+    font-size: 10vw;
+  }
+  aside {
+    top: 17%;
+    right: auto;
+    width: 58%;
+    font-size: 5vw;
+    padding: 1vh;
+  }
+  #qr img {
+    width: 30vw;
+  }
+  footer {
+    font-size: 13px;
+  }
+}
+.face.active {
+  border-radius: 24px;
+}
+#cookie-arm {
+  transform-origin: 144px 238px;
+  transform: rotate(38deg);
+  transition: transform .55s ease-in-out;
+}
+.atPump #cookie-arm {
+  transform: rotate(-51deg);
+}
+.pumping #cookie-arm {
+  animation: press .55s;
+}
+@keyframes press {
+  from, to { transform: rotate(-51deg); }
+  45% { transform: rotate(1deg); }
+}
+#statusLine {
+  align-self: center;
+}
+@media (max-height: 720px) {
+  .phone p {
+    margin: 6px;
+  }
+  .phone #roll {
+    --size: min(34vw, 16vh);
+  }
+  .phone nav {
+    gap: 10px;
+  }
+  .phone nav button {
+    font-size: 17px;
+    padding: 10px 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cube {
+    animation-duration: 4s;
+  }
+}
+
+/* Winter scenery stays behind all interactive content. */
+body {
+  position: relative;
+  isolation: isolate;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+body::before, body::after, header::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  z-index: -1;
+}
+body::before {
+  background: url(assets/snow.svg), url(assets/snow.svg);
+  background-size: 240px 240px, 154px 154px;
+  opacity: .72;
+  animation: snowfall 16s linear infinite;
+}
+@keyframes snowfall {
+  from { background-position: 0 0, 44px 30px; }
+  50% { background-position: 22px 240px, 26px 184px; }
+  to { background-position: 0 480px, 44px 338px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+}
+body::after {
+  background: url(assets/tree.svg) left -2vw bottom 12vh / auto min(54vh,32vw) no-repeat,
+              url(assets/tree.svg) right -2vw bottom 12vh / auto min(59vh,34vw) no-repeat;
+}
+body.lobby::after {
+  background-position: left 57% bottom 10vh, right -4vw bottom 9vh;
+  background-size: auto min(39vh,25vw), auto 25vh;
+}
+header, .phone header {
+  position: relative;
+  background: linear-gradient(#00352f, #085648);
+  border-bottom: 3px solid #ffc757;
+  padding-top: 1vh;
+  padding-bottom: 1vh;
+  margin-bottom: min(4.3vw, 5vh);
+}
+header::after {
+  top: 100%;
+  height: min(5vw, 6vh);
+  background: url(assets/lights.svg) center top / 25% auto repeat-x;
+}
+.face { color: white; text-shadow: 0 2px #00332c; }
+.face.active {
+  background: linear-gradient(#ed3043,#ac0725);
+  box-shadow: 0 0 0 3px #ffdc69, 0 0 16px #ffbf3577;
+  color: #fff3ab;
+}
+.avatar { border-color: #fff5d3; }
+.active .avatar { border-color: #ffcf40; }
+h1 {
+  --ink: #8b1026;
+  filter: drop-shadow(0 3px 0 #efad3c);
+  top: 0;
+}
+h1 span { color: #ffdf56; }
+aside, form {
+  background: #fffdf3;
+  border: 5px solid #be1430;
+  box-shadow: 0 0 0 4px #ffda71, 0 10px 0 #78152e, 0 16px 22px #032c4766;
+}
+aside b, form label, strong { color: #b20b29; }
+#qr img { border-radius: 12px; }
+footer button, footer a, nav button, form button {
+  background: #00684b;
+  color: white;
+  border-color: #073c38;
+  box-shadow: inset 0 0 0 2px #ffdd80, 0 4px #073c38;
+}
+nav button:disabled { opacity: 1; background:#d5e4e4; color:#405758; box-shadow:0 4px #073c38; }
+form button, nav button:last-child { background: #bd0d2c; }
+footer { padding-bottom: 2vh; }
+.phone {
+  background-size: 100% 44%, auto;
+}
+.phone::after {
+  background-position: left -10vw bottom 25%, right -9vw bottom 25%;
+  background-size: 36vw auto, 34vw auto;
+}
+.phone header { margin-bottom: 8vw; }
+.phone header::after { height: 10vw; background-size: 50% auto; }
+.phone h1 { font-size: min(11vw, 7.4vh); }
+.phone p {
+  background: #004737;
+  color: #fff7ce;
+  border-radius: 50px;
+  border: 2px solid #ffcf54;
+  width: fit-content;
+  padding: 5px 16px;
+  margin: 8px auto 16px;
+}
+#cube i {
+  background: #ffcf43;
+  color: #733019;
+  border-color: #fff1b8;
+  box-shadow: inset 0 0 0 4px #e99c27;
+}
+#cube i:nth-child(2), #cube i:nth-child(5) {
+  background: #cf1232; color: white; box-shadow: inset 0 0 0 4px #ff5562;
+}
+#cube i:nth-child(3), #cube i:nth-child(6) {
+  background: #00724f; color: white; box-shadow: inset 0 0 0 4px #38ac74;
+}
+@media (max-height: 740px) {
+  .phone #roll { --size: min(32vw, 15vh); }
+  .phone p { margin: 4px auto 10px; }
+  .phone main { padding: 6px; }
+}
+@media (min-aspect-ratio: 11/10) {
+  .lobby #scene { left: 1%; width: min(52vw, 73vh); }
+  .lobby aside { right: 5%; }
+  .lobby h1 { width: 53%; left: 2%; }
+}
+body:not(.phone) h1 { top: 2%; }
+@media (min-aspect-ratio: 3/2) {
+  header::after { background-size: 20% auto; }
+  body:not(.phone) h1 { top: 3%; }
+}

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 410">
+<defs>
+ <linearGradient id="pine" x2="0" y2="1"><stop stop-color="#46db98"/><stop offset="1" stop-color="#007457"/></linearGradient>
+ <linearGradient id="gold" x2=".5" y2="1"><stop stop-color="#fff7a5"/><stop offset="1" stop-color="#ffae1e"/></linearGradient>
+ <g id="bough" stroke-linejoin="round">
+ <path d="M0-145Q39-68 95-12Q111 7 43-1Q0 25-44-1Q-111 7-95-12Q-33-75 0-145" fill="url(#pine)" stroke="#005247" stroke-width="5"/>
+ <path d="M-96-12Q-62-19-45-29Q-1-9 45-29Q73-15 96-12Q110 6 45-1Q0 22-45-1Q-108 5-96-12" fill="#c5eaf9"/>
+ <path d="M-96-13Q-60-22-45-36Q0-17 45-36Q70-19 96-13Q77-3 45-12Q0 11-45-12Q-77-3-96-13" fill="white"/>
+ </g>
+ <g id="ball"><circle r="10" fill="currentColor" stroke="#004d46" stroke-width="2"/><circle cx="-3" cy="-4" r="3" fill="white"/></g>
+ <g id="gift" stroke="#70213b" stroke-width="3" stroke-linejoin="round">
+ <path d="M0 0Q-30-38-33-15Q-34-1 0 0Q33 0 31-17Q27-35 0 0Z" fill="none" stroke="#ffcb38" stroke-width="8"/>
+ <rect x="-39" width="78" height="66" rx="5" fill="currentColor"/>
+ <rect x="-44" y="-4" width="88" height="19" rx="4" fill="currentColor"/>
+ <path d="M-8-4H8V66H-8Z" fill="url(#gold)" stroke="none"/>
+ </g>
+ <path id="cane" d="M0 0V-98a19 19 0 1 1 38 0"/>
+</defs>
+<ellipse cx="120" cy="390" rx="118" ry="15" fill="#69b9d2" opacity=".45"/>
+<g transform="translate(110 0)">
+<rect x="-20" y="287" width="40" height="96" fill="#8b3c26"/>
+<use xlink:href="#bough" transform="translate(0 317) scale(1.07)"/>
+<use xlink:href="#bough" transform="translate(0 245) scale(.88 1.03)"/>
+<use xlink:href="#bough" transform="translate(0 176) scale(.68 .98)"/>
+<path d="M-38 103Q-27 136 50 133M-53 199Q3 207 45 176M-64 251Q-22 278 73 267" stroke="#ffdd63" stroke-width="5" fill="none"/>
+<g color="#ff324c"><use xlink:href="#ball" x="-18" y="120"/><use xlink:href="#ball" x="36" y="193"/><use xlink:href="#ball" x="-37" y="266"/></g>
+<g color="#ffcb21"><use xlink:href="#ball" x="19" y="97"/><use xlink:href="#ball" x="-23" y="201"/><use xlink:href="#ball" x="27" y="241"/></g>
+<g color="#28cfff"><use xlink:href="#ball" x="9" y="139"/><use xlink:href="#ball" x="2" y="271"/></g>
+<path d="M0 8L11 31L37 34L18 52L23 78L0 65L-23 78L-18 52L-37 34L-11 31Z" fill="url(#gold)" stroke="#fff6bd" stroke-width="4" stroke-linejoin="round"/>
+</g>
+<g transform="translate(164 368) rotate(15)" fill="none" stroke-linecap="round">
+<use xlink:href="#cane" stroke="#a72035" stroke-width="22"/>
+<use xlink:href="#cane" stroke="white" stroke-width="18"/>
+<use xlink:href="#cane" stroke="#ef2445" stroke-linecap="butt" stroke-dasharray="12 12" stroke-width="18"/>
+</g>
+<use xlink:href="#gift" transform="translate(71 314) rotate(-6)" color="#ee2441"/>
+<use xlink:href="#gift" transform="translate(147 342) rotate(6) scale(.79)" color="#098b76"/>
+<use xlink:href="#gift" transform="translate(201 358) rotate(-4) scale(.52)" color="#e72949"/>
+</svg>

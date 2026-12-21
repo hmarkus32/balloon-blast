@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 300 60">
+<defs>
+<radialGradient id="halo"><stop stop-color="#ffec7e" stop-opacity=".65"/><stop offset="1" stop-color="#ffdf72" stop-opacity="0"/></radialGradient>
+<g id="bulb"><circle cy="12" r="23" fill="url(#halo)"/><rect x="-4" y="-3" width="8" height="9" fill="#063c32"/><ellipse cy="13" rx="7" ry="10" fill="currentColor" stroke="#fff6be" stroke-width="1.5"/><ellipse cx="-2" cy="10" rx="2" ry="4" fill="white"/></g>
+</defs>
+<path d="M-1 2Q150 60 301 2" fill="none" stroke="#002e2b" stroke-width="9"/>
+<path d="M-1 0Q150 58 301 0" fill="none" stroke="#1c9363" stroke-width="10" stroke-dasharray="3 2"/>
+<use xlink:href="#bulb" transform="translate(23 11) rotate(18)" color="#ff2344"/>
+<use xlink:href="#bulb" transform="translate(65 21) rotate(12)" color="#ffda16"/>
+<use xlink:href="#bulb" transform="translate(108 28) rotate(8)" color="#35ef9d"/>
+<use xlink:href="#bulb" transform="translate(150 31)" color="#ff2344"/>
+<use xlink:href="#bulb" transform="translate(192 28) rotate(-8)" color="#ffda16"/>
+<use xlink:href="#bulb" transform="translate(235 21) rotate(-12)" color="#44caff"/>
+<use xlink:href="#bulb" transform="translate(277 11) rotate(-18)" color="#ffda16"/>
+</svg>

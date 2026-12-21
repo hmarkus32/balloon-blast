@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  />
+  <title>Balloon Blast</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <body>
+    <header></header>
+    <main>
+      <h1>Balloon <span>Blast!</span></h1>
+      <section id="scene">
+        <svg viewBox="0 0 600 400" aria-hidden="true">
+          <defs>
+            <radialGradient id="red" cx=".36" cy=".28" r=".75">
+              <stop stop-color="#ff8182" />
+              <stop offset=".55" stop-color="#ff354f" />
+              <stop offset=".9" stop-color="#e80741" />
+              <stop offset="1" stop-color="#ff576c" />
+            </radialGradient>
+            <pattern id="peppermint" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(-33)">
+              <rect width="40" height="40" fill="#fff9e9" />
+              <path d="M0 10H40" stroke="#e91b39" stroke-width="17" />
+              <path d="M0 29H40" stroke="#e91b39" stroke-width="4" />
+            </pattern>
+            <radialGradient id="ginger" cx=".42" cy=".39" r=".65">
+              <stop stop-color="#f6b35e"/>
+              <stop offset=".78" stop-color="#dc8037"/>
+              <stop offset="1" stop-color="#b85320"/>
+            </radialGradient>
+          </defs>
+          <ellipse
+            cx="300"
+            cy="358"
+            rx="244"
+            ry="19"
+            fill="#51a8c7"
+            opacity=".4"
+          />
+          <g
+            stroke="#102f40"
+            stroke-width="7"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path
+              d="M247 335 C255 400 418 373 418 323"
+              fill="none"
+              stroke-width="13"
+            />
+            <path d="M400 337V310H436V337Z" fill="#ffc124" />
+            <g id="ball" transform="translate(418 316)">
+              <path
+                fill="url(#red)"
+                d="M0 0C-61 -12 -140 -98 -140 -180A140 134 0 0 1 140 -180C140 -98 61 -12 0 0Z"
+              />
+              <path
+                d="M-103 -197Q-98 -237 -64 -257"
+                stroke="white"
+                stroke-width="21"
+                opacity=".85"
+              />
+              <circle cx="-104" cy="-165" r="9" fill="white" stroke="none" />
+              <g fill="#272343">
+                <ellipse cx="-50" cy="-136" rx="8" ry="14" />
+                <ellipse cx="50" cy="-136" rx="8" ry="14" />
+                <path d="M-20 -118Q0 -82 20 -118Z" />
+              </g>
+              <path
+                stroke="#ff9499"
+                stroke-width="15"
+                d="M-77 -111h16M61 -111h16"
+              />
+              <path fill="#fb2051" d="M0 -5l-18 12h36Z" />
+            </g>
+            <g id="handle">
+              <path d="M225 176V292" stroke-width="18" />
+              <path d="M225 176V292" stroke="#d8effd" />
+              <rect
+                x="171"
+                y="158"
+                width="108"
+                height="26"
+                rx="13"
+                fill="#dc1636"
+              />
+            </g>
+            <g id="kid" stroke="#713314" stroke-width="5" fill="url(#ginger)">
+              <!-- Rounded cookie silhouette and piped icing -->
+              <path d="M108 201Q88 201 70 216L40 241C16 263 42 291 63 274L80 260Q84 276 74 295L55 323C38 352 74 373 93 347L109 321Q112 316 115 321L131 347C149 374 185 351 168 323L151 294Q139 272 148 253L157 237Q144 205 108 201Z"/>
+              <path d="M54 239q10 2 7 11t10 8M67 318q1 10 11 8t12 10M135 336q1-11 11-9t11-10"
+                fill="none" stroke="#fff9de" stroke-width="6"/>
+              <g id="cookie-arm">
+                <rect x="125" y="219" width="94" height="39" rx="19.5"/>
+                <path d="M190 225q-8 7 0 14t0 13" fill="none" stroke="#fff9de" stroke-width="6"/>
+              </g>
+              <circle cx="110" cy="144" r="78"/>
+              <foreignObject x="35" y="69" width="150" height="150">
+                <div id="portrait"></div>
+              </foreignObject>
+              <g stroke-width="3">
+                <path d="M111 234Q78 208 85 237Q81 259 111 240Q142 259 138 237Q144 210 111 234Z" fill="#ec1734"/>
+                <circle cx="111" cy="236" r="8" fill="#ffce39"/>
+                <circle cx="111" cy="264" r="9" fill="#009a61"/>
+                <circle cx="111" cy="289" r="9" fill="#f31f39"/>
+                <path d="M108 261h1M108 286h1" stroke="#fff9de" stroke-width="4"/>
+              </g>
+            </g>
+            <rect
+              x="192"
+              y="246"
+              width="66"
+              height="100"
+              rx="13"
+              fill="url(#peppermint)"
+            />
+            <path d="M206 262v59" stroke="white" opacity=".6" />
+            <path d="M178 354v-12h94v12Z" fill="#cc1738" />
+          </g>
+        </svg>
+      </section>
+      <aside>
+        <b>Link your phone</b>
+        <div id="qr"></div>
+        <div id="status">Connecting…</div>
+        <strong id="room"></strong>
+      </aside>
+      <div id="controls">
+        <form>
+          <label
+            >Room code<input
+              maxlength="4"
+              required
+              pattern="[a-zA-Z2-9]{4}"
+              autocomplete="off" /></label
+          ><button>Join game</button>
+        </form>
+        <div id="play" hidden>
+          <button id="roll" aria-label="Roll cube">
+            <span id="cube"
+              ><i>1</i><i>2</i><i>3</i><i>1</i><i>2</i><i>3</i></span
+            >
+          </button>
+          <p></p>
+          <nav>
+            <button data-action="undo">Undo</button
+            ><button data-action="skip">Skip turn</button
+            ><button data-action="reset">Reset</button
+            ><button data-action="end">End game</button>
+          </nav>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <button id="mute">Sound off</button
+      ><a href="phone.html">Use as phone ↗</a>
+    </footer>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
