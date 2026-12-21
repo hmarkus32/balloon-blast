@@ -5,7 +5,7 @@ The iPad is the stage (big screen). The phone is the kids’ cube controller, li
 
 Static site for GitHub Pages. No build step required.
 
-The full game spec is in SPEC.md. Photos of the kids will be added to `assets/faces/` later; use placeholders until then.
+The full game spec is in SPEC.md. The game loads photos from `assets/faces/` and uses initials when a photo is missing.
 
 ## Run locally
 
@@ -15,14 +15,14 @@ Scan the iPad QR with the phone camera, or open `phone.html` and enter the four-
 
 Sound is enabled by default. Tap the iPad stage or “Tap for sound” once and listen for a two-note chime. Tap “Sound on” to mute or “Sound off” to re-enable and test. If the chime is inaudible, raise media volume, check the audio output device and turn off Silent Mode. Safari controls whether playback can override Silent Mode.
 
-After picking candy, the child taps the spinning cube on the phone to choose the displayed pump count. The faces on the phone are for display only.
+The child taps the spinning cube on the phone before taking candy. Each cycle takes 1.3 seconds for Harvey through Penny and 0.75 seconds for Berkeley through Banks. The most visible number sets the pump count. Take one candy if the balloon survives. A pop means no candy and no X. The faces on the phone are for display only.
 
-On the iPad, tap a face for a strike. Use Undo, Skip turn, Reset, or End game below the stage. Reset and End game ask for confirmation. Two strikes skip the next scheduled turn. Undo reverses the last completed action, including any automatic skips. Reset starts again with Harvey.
+On the iPad, tap a face to write that name on the Naughty List and add a full X on both screens. Use Undo, Skip turn, Reset, or End game below the stage. Reset and End game ask for confirmation. One X skips the next scheduled turn, then clears. Undo reverses the last completed action, including any automatic skips. Reset starts again with Harvey.
 
 ## Photos and tests
 
 Add square JPEGs to `assets/faces/` using lowercase first names such as `harvey.jpg`. Initial capitals also work. Missing photos use initials. Photos served from a public site will be public.
 
-Run `node --test` with Node 20 or newer. For a two-device smoke test, join by QR, reload the phone during a roll, then give the next child two strikes. Check the skip and reset on both screens, undo, and end the game.
+Run `node --test` with Node 20 or newer. For a two-device smoke test, join by QR, reload the phone during a roll, then tap the next child’s face once on the iPad. Check the skip and reset on both screens, undo, and end the game.
 
 Static dependencies in `vendor/` are PeerJS 1.5.5, qrcode-generator 2.0.4 (MIT) and Fredoka Latin Bold from @fontsource/fredoka 5.3.1 (OFL).

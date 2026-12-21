@@ -144,15 +144,31 @@
         </form>
         <div id="play" hidden>
           <button id="roll" aria-label="Stop cube to choose pumps">
-            <span id="cube"
-              ><i>1</i><i>2</i><i>3</i></span
-            >
+            <svg id="cube" viewBox="-85 -85 170 170" aria-hidden="true">
+              <defs>
+                <linearGradient id="lid" x2="0" y2="1">
+                  <stop stop-color="#fff5c2"/>
+                  <stop offset="1" stop-color="#ffbb39"/>
+                </linearGradient>
+              </defs>
+              <polygon id="cube-top" fill="url(#lid)" />
+              <path id="cube-star" fill="#fff9e4" d="M0-30 Q5-5 30 0 Q5 5 0 30 Q-5 5-30 0 Q-5-5 0-30"/>
+              <g fill="#ffcf43"><polygon/><text fill="#733019">1</text></g>
+              <g fill="#cf1232"><polygon/><text>2</text></g>
+              <g fill="#00724f"><polygon/><text>3</text></g>
+            </svg>
           </button>
           <p></p>
 
         </div>
       </div>
     </main>
+    <div id="naughty" hidden role="status">
+      <div id="parchment">
+        <h2>Naughty List</h2>
+        <svg id="signature" role="img" fill="none" stroke="#153254" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"></svg>
+      </div>
+    </div>
     <footer>
       <button id="mute">Tap for sound</button
       ><a href="phone.html">Use as phone ↗</a>

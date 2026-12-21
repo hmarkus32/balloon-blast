@@ -17,22 +17,21 @@ export const fresh = () => ({
   ended: false,
 });
 export function strike(game, i) {
-  if (!Number.isInteger(i) || !names[i] || game.strikes[i] >= 2) return false;
-  game.strikes[i]++;
+  if (!Number.isInteger(i) || !names[i] || game.strikes[i]) return false;
+  game.strikes[i] = 1;
   return true;
 }
 export function advance(game) {
   const skipped = [];
   while (true) {
     game.turn = (game.turn + 1) % names.length;
-    if (game.strikes[game.turn] < 2) return skipped;
+    if (!game.strikes[game.turn]) return skipped;
     skipped.push(names[game.turn]);
     game.strikes[game.turn] = 0;
   }
 }
 export function pump(game) {
   if (++game.air < game.target) return false;
-  strike(game, game.turn);
   game.air = 0;
   game.target = limit();
   return true;
@@ -44,8 +43,8 @@ export function validRoll(value) {
 
 // Both faces have the same height, so their projected widths decide the tap.
 // At an exact tie the outgoing face keeps the turn.
-export function cubeFrame(time, reducedMotion = false) {
-  const cycle = reducedMotion ? 3000 : 850;
+export function cubeFrame(time, player, reducedMotion = false) {
+  const cycle = reducedMotion ? 3000 : player < 4 ? 1300 : 750;
   const turn = ((time % cycle) * 3) / cycle;
   const front = Math.floor(turn);
   const angle = ((1 - Math.cos(Math.PI * (turn - front))) * Math.PI) / 4;

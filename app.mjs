@@ -1,3 +1,4 @@
+import { writeName } from "./handwriting.mjs";
 import {
   cubeFrame,
   validRoll,
@@ -29,7 +30,7 @@ const faces = names.map((name, i) => {
   $("header").append(el);
   if (!phone) {
     el.onclick = () => hostAction("strike", i);
-    el.setAttribute("aria-label", "Give " + name + " a strike");
+    el.setAttribute("aria-label", "Add " + name + " to the Naughty List");
   }
   const img = new Image();
   img.onload = () => {
@@ -56,9 +57,52 @@ function portrait(i) {
     image.setAttribute("href", images[i]);
 }
 
-// Project the two visible sides explicitly. Safari can flatten nested 3D
-// transforms inside buttons. Remember the last drawn frame rather than sampling the clock on tap.
-const sides = [...document.querySelectorAll("#cube i")];
+// Project a square from above. All three surfaces share the same corners,
+// avoiding gaps and Safari's flattening of nested CSS 3D transforms.
+const sides = [...document.querySelectorAll("#cube g")];
+const lid = $("#cube-top");
+const star = $("#cube-star");
+function drawCube(front, a, b) {
+  const tilt = 0.32;
+  const height = 94;
+  function corner(x, z) {
+    const depth = b * x + a * z;
+    return [(a * x - b * z) * (1 + depth / 500), tilt * depth - height / 2];
+  }
+  const left = corner(-50, 50);
+  const near = corner(50, 50);
+  const right = corner(50, -50);
+  const far = corner(-50, -50);
+  lid.setAttribute("points", [left, near, right, far].join(" "));
+  star.setAttribute(
+    "transform",
+    `matrix(${a} ${b * tilt} ${-b} ${a * tilt} 0 ${-height / 2})`,
+  );
+
+  const edge = [left, near, right];
+  sides.forEach((side, i) => {
+    const offset = (i - front + 3) % 3;
+    // Perspective hides the trailing edge just before a face turns square.
+    const visible = offset < 2 && edge[offset + 1][0] > edge[offset][0];
+    side.style.display = visible ? "" : "none";
+    if (!visible) return;
+    const [x, y] = edge[offset];
+    const [u, v] = edge[offset + 1];
+    side.firstElementChild.setAttribute(
+      "points",
+      [
+        [x, y],
+        [u, v],
+        [u, v + height],
+        [x, y + height],
+      ].join(" "),
+    );
+    side.lastElementChild.setAttribute(
+      "transform",
+      `matrix(${(u - x) / 100} ${(v - y) / 100} 0 1 ${(x + u) / 2} ${(y + v + height) / 2 + 24})`,
+    );
+  });
+}
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let frame, visibleRoll;
 function showCube(result, ended) {
@@ -67,23 +111,10 @@ function showCube(result, ended) {
   function draw(time) {
     const { front, a, b, value } = result
       ? { front: result - 1, a: 1, b: 0, value: result }
-      : cubeFrame(time, reducedMotion.matches);
+      : cubeFrame(time, current, reducedMotion.matches);
+    // Select the last displayed frame even when a tap falls between repaints.
     visibleRoll = value;
-    sides.forEach((side, i) => {
-      const offset = (i - front + 3) % 3;
-      const width = [a, b, 0][offset];
-      side.hidden = width < 0.01;
-      if (side.hidden) return;
-      const shift = offset ? a : -b;
-      side.style.transform =
-        "translateX(" +
-        shift * 50 +
-        "%) matrix(" +
-        width +
-        "," +
-        -shift * width * 0.22 +
-        ",0,1,0,0)";
-    });
+    drawCube(front, a, b);
     if (!result) frame = requestAnimationFrame(draw);
   }
   draw(performance.now());
@@ -111,11 +142,9 @@ function render(s) {
   document.body.className = phone ? "phone" : lobby ? "lobby" : "";
   faces.forEach((el, i) => {
     el.className = "face" + (current === i && !s.ended ? " active" : "");
-    el.firstChild.className =
-      "avatar" +
-      (s.strikes[i] ? " hit" : "") +
-      (s.strikes[i] === 2 ? " out" : "");
-    if (!phone) el.disabled = lobby || s.busy || s.ended || s.strikes[i] === 2;
+    const marked = Boolean(s.strikes[i]);
+    el.firstChild.className = "avatar" + (marked ? " out" : "");
+    if (!phone) el.disabled = lobby || s.busy || s.ended || marked;
   });
   $("h1").textContent = s.ended
     ? "Great job, everyone!"
@@ -338,7 +367,7 @@ function publish() {
 function save() {
   sessionStorage.setItem(
     "blast",
-    JSON.stringify({ room, game, previous, started }),
+    JSON.stringify({ room, game, previous, started, naughtyList: true }),
   );
 }
 // Each pump gets a new timeline, even when two strokes share a render frame.
@@ -370,7 +399,15 @@ async function act(cmd) {
     previous = null;
   } else {
     const before = structuredClone(game);
-    if (action === "strike" && !strike(game, cmd.i)) return;
+    if (action === "strike") {
+      const marked = structuredClone(game);
+      if (!strike(marked, cmd.i)) return;
+      busy = true;
+      message = "Naughty List";
+      publish();
+      await writeName(names[cmd.i], reducedMotion.matches);
+      game = marked;
+    }
     previous = before;
     if (action === "end") {
       game.ended = true;
@@ -397,13 +434,17 @@ async function act(cmd) {
           const popped = pump(game);
           if (popped) {
             scene.classList.add("pop");
-            message = "POP! " + names[game.turn] + "!";
+            message = "POP! No candy!";
             celebrate();
             sound(900, 30, 0.45);
           } else sound(360 + game.air * 20, 760 + game.air * 24, 0.33);
           publish();
           await stroke;
-          await sleep(140);
+          if (!popped && n === roll - 1) {
+            message = "Take a candy!";
+            publish();
+            await sleep(1200);
+          } else await sleep(140);
           if (popped) {
             await sleep(1300);
             scene.classList.remove("pop");
@@ -577,6 +618,9 @@ if (phone) {
     // Keep each turn, strike and any pumps still below the new limit.
     const replacements = new Map();
     for (const state of [game, previous]) {
+      // Only a completed X in an older save carried a pending skip.
+      if (state && !saved.naughtyList)
+        state.strikes = state.strikes.map((count) => (count === 2 ? 1 : 0));
       if (state?.target > 15) {
         if (!replacements.has(state.target))
           replacements.set(state.target, limit());

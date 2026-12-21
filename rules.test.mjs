@@ -20,30 +20,39 @@ test("two cycles in age order", () => {
     }
   }
 });
-test("consecutive skips wrap, reset once, preserve single strike", () => {
+test("one tap marks a full X, a duplicate cannot stack, and the next skip clears it", () => {
+  const g = fresh();
+  assert.equal(strike(g, 1), true);
+  assert.equal(strike(g, 1), false);
+  assert.equal(g.strikes[1], 1);
+  assert.deepEqual(advance(g), ["Goldie"]);
+  assert.equal(g.turn, 2);
+  assert.equal(g.strikes[1], 0);
+  for (let i = 0; i < 7; i++) advance(g);
+  assert.equal(g.turn, 1);
+});
+test("consecutive skips wrap and leave other pending marks alone", () => {
   const g = fresh();
   g.turn = 6;
-  for (const i of [7, 7, 0, 0, 1]) strike(g, i);
+  for (const i of [7, 0, 3]) strike(g, i);
   assert.deepEqual(advance(g), ["Banks", "Harvey"]);
   assert.equal(g.turn, 1);
-  assert.deepEqual(g.strikes, [0, 1, 0, 0, 0, 0, 0, 0]);
-  for (let i = 0; i < 6; i++) advance(g);
-  assert.equal(g.turn, 7);
+  assert.deepEqual(g.strikes, [0, 0, 0, 1, 0, 0, 0, 0]);
 });
-test("pop completes X, skips on next lap", () => {
+test("a pop never marks the player or removes a manual X", () => {
   const g = fresh();
-  strike(g, 0);
-  g.air = g.target - 2;
-  assert.equal(pump(g), false);
-  assert.equal(pump(g), true);
-  assert.equal(g.air, 0);
-  assert.ok(g.target >= 10 && g.target <= 15);
-  assert.equal(g.strikes[0], 2);
-  for (let i = 0; i < 8; i++) advance(g);
+  for (const marked of [0, 1]) {
+    if (marked) strike(g, 0);
+    g.air = g.target - 1;
+    assert.equal(pump(g), true);
+    assert.equal(g.strikes[0], marked);
+  }
+  assert.deepEqual(advance(g), []);
   assert.equal(g.turn, 1);
+  for (let i = 0; i < 6; i++) advance(g);
+  assert.deepEqual(advance(g), ["Harvey"]);
   assert.equal(g.strikes[0], 0);
 });
-
 test("each balloon gets a fresh 10–15 limit and pops exactly on it", (t) => {
   const random = t.mock.method(Math, "random", () => 0);
   const game = fresh();
@@ -62,26 +71,34 @@ test("each balloon gets a fresh 10–15 limit and pops exactly on it", (t) => {
   }
 });
 
-test("one 850 ms cycle displays 1, 2, 3 and wraps to 1", () => {
-  for (const start of [0, 850, 8500]) {
-    assert.deepEqual(
-      [0, 283, 567, 850].map((ms) => cubeFrame(start + ms).value),
-      [1, 2, 3, 1],
-    );
-  }
-  assert.equal(cubeFrame(1000, true).value, 2);
-});
-test("select the wider projected side throughout all three transitions", () => {
-  for (let front = 0; front < 3; front++) {
-    const midpoint = ((front + 0.5) * 850) / 3;
-    const before = cubeFrame(midpoint - 1);
-    const after = cubeFrame(midpoint + 1);
-    assert.ok(before.a > before.b && after.b > after.a);
-    assert.equal(before.value, front + 1);
-    assert.equal(after.value, ((front + 1) % 3) + 1);
-  }
-  assert.equal(cubeFrame(425).value, 2);
-});
+for (const [player, name] of names.entries()) {
+  const cycle = ["Harvey", "Goldie", "Char", "Penny"].includes(name)
+    ? 1300
+    : 750;
+  test(
+    name + " cycles in " + cycle + " ms with the wider face winning each tap",
+    () => {
+      for (const start of [0, cycle, cycle * 10]) {
+        assert.deepEqual(
+          [0, 1, 2, 3].map(
+            (step) => cubeFrame(start + (step * cycle) / 3, player).value,
+          ),
+          [1, 2, 3, 1],
+        );
+        for (let front = 0; front < 3; front++) {
+          const midpoint = start + ((front + 0.5) * cycle) / 3;
+          const before = cubeFrame(midpoint - 1, player);
+          const after = cubeFrame(midpoint + 1, player);
+          assert.ok(before.a > before.b && after.b > after.a);
+          assert.equal(before.value, front + 1);
+          assert.equal(after.value, ((front + 1) % 3) + 1);
+        }
+      }
+      assert.equal(cubeFrame(cycle / 2, player).value, 2);
+      assert.equal(cubeFrame(1000, player, true).value, 2);
+    },
+  );
+}
 test("stage accepts only numeric pump counts 1, 2, 3", () => {
   for (const value of [1, 2, 3]) assert.equal(validRoll(value), true);
   for (const value of [

@@ -17,25 +17,25 @@
 
 ## Turn flow
 1. Turns cycle youngest to oldest, then repeat from Harvey, until all the candy is gone.
-2. The kid whose turn it is picks a real candy from a real pot. Nothing about candy is tracked on screen, except a host "Candy is gone / End game" button on the iPad.
-3. On the phone, the cube cycles through gold 1, red 2, and green 3 every 0.85 seconds (3 seconds with Reduce Motion). The kid taps to choose the number of pumps.
+2. Roll before taking any candy. The game does not track the amount of candy or a score.
+3. On the phone, the cube cycles through gold 1, red 2, and green 3 every 1.3 seconds for Harvey, Goldie, Char and Penny, and every 0.75 seconds for Berkeley, Roman, Matix and Banks. Use the current turn after any skips. Reduce Motion retains a 3-second cycle. The kid taps to choose the number of pumps.
+   - Show the solid top from slightly above, joined to the numbered sides during rotation and at rest.
    - On first contact, freeze the most visible face of the displayed frame. Between faces, choose the wider one. An exact tie keeps the outgoing face.
    - Send that number with the roll command. The iPad accepts only the numbers 1, 2, and 3. There is no random roll.
 4. On the iPad, that kid's character walks over and pumps the balloon exactly that many times. Each pump adds air and the balloon visibly grows.
 5. At the start of each balloon, secretly pick a random whole number from 10 to 15 (inclusive). When the total pumps on that balloon reaches that number, the balloon explodes on the kid who made the final pump.
    - If a roll would pass the limit, explode on the pump that reaches it.
-6. After an explosion, show it dramatically, give the strike, then start a fresh balloon with a new secret number from 10 to 15.
+6. If the balloon survives, prompt the kid to take one candy. If it pops, show the explosion and a no-candy message. A pop never gives or clears an X. Start a new balloon with a fresh secret limit from 10 to 15.
 7. Then the next kid's turn.
 
-## Strikes
-- If the balloon explodes on you, you get one strike, shown as one diagonal line of an X over your face.
-- A second strike completes the X. A kid with two strikes is skipped on their next turn: they don't pick a candy and don't roll. After that skipped turn, their strikes reset to zero.
-- The host can also give a strike by tapping a kid's face on the iPad (for being naughty or too crazy). Same rules apply.
-- The turn order only changes when someone is skipped. Otherwise it stays youngest to oldest.
+## Naughty List
+- Only a manual tap on an iPad face adds an X. Lock rolling while the Naughty List slams onto the stage and the name is written. Then display one complete X over the face on both devices.
+- An X skips the next scheduled turn. Marking the current player does not interrupt their turn. Skip marked players in order, with no roll or candy, and clear each X as its skip is consumed. Marks cannot stack.
+- Undo can reverse a Naughty List tap or restore the state before a turn, including any skips. The phone roster is display-only.
 
 ## Faces
-- Placeholder faces for now: each kid's name with a distinct colored circle and initial. Design it so real photos can be dropped into `assets/faces/<name>.jpg` later and used automatically.
-- Show strike marks on the faces on both the iPad and the phone.
+- Use the original cropped photos in `assets/faces/<name>.jpg` with colored initials as a fallback.
+- Show pending X marks on the faces on both the iPad and the phone.
 - Highlight whose turn it is.
 
 ## Ending
